@@ -29,44 +29,100 @@
     
 // }
 
-pipeline{
+// pipeline{
+//     agent any
+//     stages{
+//         stage("Code Scan"){
+//             steps{
+//                 sh "docker run --rm -v "$WORKSPACE:/src:ro" -w /src semgrep/semgrep semgrep scan --config auto> code-report.txt"
+//             }
+//         }
+//         stage("Build"){
+//             steps{
+//                 sh "docker build -t int378-app:$BUILD_NUMBER ."
+//             }
+//         }
+//         stage("Test"){
+//             steps{
+//                 sh "docker run --rm int378-app:$BUILD_NUMBER node test.js"
+//             }
+//         }
+//         stage("Image Scan"){
+//             steps{
+//                 sh "trivy image int378-app:$BUILD_NUMBER > image-report.txt"
+//                 sh "trivy image --severity CRITICAL --exit-code 1 int378-app:$BUILD_NUMBER"
+//             }
+//         }
+//         stage("Deploy"){
+//             environment{
+//                 API_KEY= credentials("api-key")
+//             }
+//             steps{
+//                 sh "docker rm -f web || true"
+//                 sh "docker run -d --name web -p 80:3000 -e API_KEY int378-app:$BUILD_NUMBER"
+//             }
+//         }
+//     }
+    
+//     post{
+//         always{
+//             archiveArtifacts "*-report.txt"
+//         }
+//     }
+// }
+
+
+
+pipeline {
     agent any
-    stages{
-        stage("Code Scan"){
-            steps{
-                sh "docker run --rm -v "$WORKSPACE:/src:ro" -w /src semgrep/semgrep semgrep scan --config auto> code-report.txt"
+
+    stages {
+        stage("Code Scan") {
+            steps {
+                sh 'docker run --rm -v "$WORKSPACE:/src:ro" -w /src semgrep/semgrep semgrep scan --config auto > code-report.txt'
             }
         }
-        stage("Build"){
-            steps{
-                sh "docker build -t int378-app:$BUILD_NUMBER ."
+
+        stage("Build") {
+            steps {
+                sh 'docker build -t int378-app:$BUILD_NUMBER .'
             }
         }
-        stage("Test"){
-            steps{
-                sh "docker run --rm int378-app:$BUILD_NUMBER node test.js"
+
+        stage("Test") {
+            steps {
+                sh 'docker run --rm int378-app:$BUILD_NUMBER node test.js'
             }
         }
-        stage("Image Scan"){
-            steps{
-                sh "trivy image int378-app:$BUILD_NUMBER > image-report.txt"
-                sh "trivy image --severity CRITICAL --exit-code 1 int378-app:$BUILD_NUMBER"
+
+        stage("Image Scan") {
+            steps {
+                sh 'trivy image int378-app:$BUILD_NUMBER > image-report.txt'
+                sh 'trivy image --severity CRITICAL --exit-code 1 int378-app:$BUILD_NUMBER'
             }
         }
-        stage("Deploy"){
-            environment{
-                API_KEY= credentials("api-key")
+
+        stage("Deploy") {
+            environment {
+                API_KEY = credentials("api-key")
             }
-            steps{
-                sh "docker rm -f web || true"
-                sh "docker run -d --name web -p 80:3000 -e API_KEY int378-app:$BUILD_NUMBER"
+
+            steps {
+                sh 'docker rm -f web || true'
+                sh 'docker run -d --name web -p 80:3000 -e API_KEY int378-app:$BUILD_NUMBER'
             }
         }
     }
-    
-    post{
-        always{
+
+    post {
+        always {
             archiveArtifacts "*-report.txt"
+        }
+        success {
+            echo "Deployment Successful"
+        }
+        failure {
+            echo "Deployment Failed"
         }
     }
 }
