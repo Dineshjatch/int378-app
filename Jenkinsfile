@@ -50,7 +50,7 @@ pipeline{
         stage("Image Scan"){
             steps{
                 sh "trivy image int378-app:$BUILD_NUMBER > image-report.txt"
-                sh "trivy image --severity CRITICAL exit-code 1 int378-app:$BUILD_NUMBER"
+                sh "trivy image --severity CRITICAL --exit-code 1 int378-app:$BUILD_NUMBER"
             }
         }
         stage("Deploy"){
