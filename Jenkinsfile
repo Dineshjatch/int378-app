@@ -30,40 +30,40 @@
 // }
 
 pipeline{
-    agent any{
-        stages{
-            stage("Code Scan"){
-                steps{
-                    sh "docker run --rm -v $PWD:/src semgrep/semgrep semgrep scan --config auto> code-report.txt"
-                }
+    agent any
+    stages{
+        stage("Code Scan"){
+            steps{
+                sh "docker run --rm -v $PWD:/src semgrep/semgrep semgrep scan --config auto> code-report.txt"
             }
-            stage("Build"){
-                steps{
-                    sh "docker build -t int378-app:$BUILD_NUMBER ."
-                }
+        }
+        stage("Build"){
+            steps{
+                sh "docker build -t int378-app:$BUILD_NUMBER ."
             }
-            stage("Test"){
-                steps{
-                    sh "docker run --rm int378-app:$BUILD_NUMBER node test.js"
-                }
+        }
+        stage("Test"){
+            steps{
+                sh "docker run --rm int378-app:$BUILD_NUMBER node test.js"
             }
-            stage("Image Scan"){
-                steps{
-                    sh "trivvy image int378-app:$BUILD_NUMBER> image-report.txt"
-                    sh "trivvy image --severity CRITICAL exit-code 1 int378-app:$BUILD_NUMBER"
-                }
+        }
+        stage("Image Scan"){
+            steps{
+                sh "trivvy image int378-app:$BUILD_NUMBER> image-report.txt"
+                sh "trivvy image --severity CRITICAL exit-code 1 int378-app:$BUILD_NUMBER"
             }
-            stage("Deploy"){
-                environment{
-                    API_KEY= credentials("api_key")
-                }
-                steps{
-                    sh "docker rm -f web || true"
-                    sh "docker run -d --name web -p 80:3000 -e API_KEY int378-app:$BUILD_NUMBER"
-                }
+        }
+        stage("Deploy"){
+            environment{
+                API_KEY= credentials("api_key")
+            }
+            steps{
+                sh "docker rm -f web || true"
+                sh "docker run -d --name web -p 80:3000 -e API_KEY int378-app:$BUILD_NUMBER"
             }
         }
     }
+    
     post{
         always{
             archiveArtifacts "*-report.txt"
