@@ -34,7 +34,7 @@ pipeline{
     stages{
         stage("Code Scan"){
             steps{
-                sh "docker run --rm -v $PWD:/src semgrep/semgrep semgrep scan --config auto> code-report.txt"
+                sh "docker run --rm -v "$WORKSPACE:/src:ro" -w /src semgrep/semgrep semgrep scan --config auto> code-report.txt"
             }
         }
         stage("Build"){
@@ -55,7 +55,7 @@ pipeline{
         }
         stage("Deploy"){
             environment{
-                API_KEY= credentials("api_key")
+                API_KEY= credentials("api-key")
             }
             steps{
                 sh "docker rm -f web || true"
